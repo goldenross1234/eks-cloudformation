@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: EKS Cluster (Control Plane)
+
+Parameters:
+  ClusterName:
+    Type: String
+    Default: my-eks
+
+Resources:
+  EKSCluster:
+    Type: AWS::EKS::Cluster
+    Properties:
+      Name: !Ref ClusterName
+      Version: "1.29"
+      RoleArn:
+        Fn::ImportValue: eks-iam-ClusterRoleArn
+      ResourcesVpcConfig:
+        SubnetIds:
+          !Split
+            - ","
+            - !ImportValue eks-vpc-PrivateSubnets
+        EndpointPublicAccess: true
+        EndpointPrivateAccess: false
+
+Outputs:
+  ClusterName:
+    Value: !Ref ClusterName
+    Export:
+      Name: eks-cluster-name

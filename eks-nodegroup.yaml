@@ -1,0 +1,29 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: EKS Managed Node Group
+
+Parameters:
+  ClusterName:
+    Type: String
+    Default: my-eks
+
+Resources:
+  NodeGroup:
+    Type: AWS::EKS::Nodegroup
+    Properties:
+      ClusterName: !Ref ClusterName
+      NodegroupName: ng-default
+      NodeRole:
+        Fn::ImportValue: eks-iam-NodeRoleArn
+      Subnets:
+        !Split
+          - ","
+          - !ImportValue eks-vpc-PrivateSubnets
+      ScalingConfig:
+        MinSize: 1
+        DesiredSize: 2
+        MaxSize: 3
+      InstanceTypes:
+        - t3.medium
+      AmiType: AL2_x86_64
+      DiskSize: 20
+      CapacityType: ON_DEMAND
